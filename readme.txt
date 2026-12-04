@@ -5,7 +5,7 @@ Tags: perfmatters
 Requires at least: 5.5
 Requires PHP: 8.1
 Tested up to: 7.1
-Stable tag: 2.7.1
+Stable tag: 2.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,28 @@ Perfmatters is a lightweight performance plugin developed to speed up your WordP
 Check out our [documentation](https://perfmatters.io/docs/) for more information on how to use Perfmatters.
 
 == Changelog ==
+
+= 2.7.2 - 12.03.2026 =
+* Added new PERFMATTERS_DISABLE_CACHE and perfmatters_cache filter to disable the cache features.
+* Added new PERFMATTERS_DISABLE_DATABASE and perfmatters_database filter to disable database optimization features.
+* Added new perfmatters_code filter to disable code features, alongside PERFMATTERS_DISABLE_CODE.
+* Added new perfmatters_cache_warmer_mobile filter to warm a separate mobile copy when the warmer is being used without Perfmatters' page cache.
+* Added new perfmatters_cache_cloudflare_exclude_paths filter to modify the sites excluded from the root site's Cloudflare cache rule on a subdirectory network.
+* The cache warmer now fetches each URL like a normal visitor, so Cloudflare, APO, and host caches can store the page. If disk page cache is on and that request did not write a file, a follow-up loopback request writes it. Separate mobile sends an iPhone user agent so the mobile copy is stored separately.
+* After a Cloudflare purge or rule update, the warmer waits on the first URL for up to 10 seconds so the edge can store a fresh copy, then continues. Manual and scheduled warms start immediately.
+* Fixed an issue where the cache warmer would continue to run after a stop, or after a new warm had started.
+* With separate mobile cache on, the first page response now sends the same Vary header as a cached hit, so a shared cache can store desktop and mobile separately.
+* Disk page cache now runs on multisite. Each site keeps its own cache folder, and the shared drop-in stays installed while any site still has page cache on. Apache HTML rewrites are not used on a network. Applying the network default writes each site's cache into its own folder. Cloudflare rules match each site's own address, and on a subdirectory network the root site's rule excludes the other sites on that host. Deleting a site removes its page cache, so that address can be cached by the main site. Changing a site's domain or path moves its cache with it.
+* Cloudflare edge caching is paused, with a message, when the cache rule is too long for Cloudflare. Disk page cache keeps working. The perfmatters_cache_cloudflare_exclude_paths filter can shorten the list of sites in that rule.
+* Admin bar clear used CSS (all), clear minified JS/CSS, and clear cache now run without reloading the page. Removed the admin notices previously shown after those admin bar clears.
+* Disk page cache now stays off when BigScoots cache is active.
+* Moved page-config.php into each site's cache folder.
+* The cache directory now follows the site address instead of the WordPress address. When those addresses differ, such as on Bedrock, existing page HTML, minified files, used CSS, and local fonts stay in the old folder (example.com/wp/) and are rebuilt under example.com/. A subdirectory that is already part of the site address stays put. Purge Cloudflare or your host cache if it is still serving HTML that links to the old asset URLs.
+* Global Scripts settings are hidden when Code is disabled.
+* Fixed settings import accepting a JSON file that was not a Perfmatters export and still showing success.
+* Fixed the code snippet print method throwing a JavaScript error, which left the load behavior options stuck.
+* File CSS code snippets are now excluded from Remove Unused CSS and from global CSS minify. Clear Used CSS so existing files are regenerated.
+* Page cache now clears when Elementor deletes its external CSS files.
 
 = 2.7.1 - 11.19.2026 =
 * Improved the cache warmer user agent to use a plain Perfmatters/Warmer string (with a mobile token for separate mobile cache) instead of spoofed browser user agents, which could return Cloudflare 520 errors on hosts such as SiteGround when the warmer fell back to the public URL.
