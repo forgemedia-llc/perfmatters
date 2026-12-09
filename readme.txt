@@ -4,8 +4,8 @@ Donate link: https://perfmatters.io
 Tags: perfmatters
 Requires at least: 5.5
 Requires PHP: 8.1
-Tested up to: 7.1
-Stable tag: 2.7.2
+Tested up to: 7.2
+Stable tag: 2.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,15 @@ Perfmatters is a lightweight performance plugin developed to speed up your WordP
 Check out our [documentation](https://perfmatters.io/docs/) for more information on how to use Perfmatters.
 
 == Changelog ==
+
+= 2.7.3 - 12.09.2026 =
+* Added new perfmatters_cache_comment filter to disable the cache HTML comment. Return false to leave it off. Purge the cache so existing files drop the old comment.
+* Added new Disable Random Content option on WordPress 7.2 and newer. This turns off the /random/ redirect, including category, tag, author, and post type variants. Permalinks are rebuilt when the option changes.
+* Added new Cloudflare Development Mode button in the cache settings to temporarily bypass Cloudflare's edge cache for the connected zone.
+* Fixed an issue where the Cloudflare API token was being cleared when the plugin was deactivated. It is now removed only on a clean uninstall. Deactivation still deletes the Perfmatters cache rules and purges that zone. The next wp-admin load after reactivation rebuilds the rules.
+* The cache comment is now included in the HTML response that page cache stores, so an edge copy shows the same Perfmatters footer comment as the disk file. The X-Perfmatters-Cache header is still sent only when the disk file itself is served.
+* The cache warmer now requests query strings in their original order. Sorting is still used for the disk cache file name, so a different parameter order matches the same file.
+* Cache Query Strings now stays available while the cache warmer is on, including when disk page cache cannot run. Parameters that are not listed are still removed from warmer URLs.
 
 = 2.7.2 - 12.03.2026 =
 * Added new PERFMATTERS_DISABLE_CACHE and perfmatters_cache filter to disable the cache features.
